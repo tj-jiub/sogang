@@ -1,0 +1,1038 @@
+/* Hallmark 원칙 적용: 앵커 컬러 1개(마룬) + 절제된 사용, 디스플레이(Noto Serif KR)
+   + 바디(Noto Sans KR) 폰트 페어링, 순백 대신 톤 다운된 종이색, 얇은 보더 위주의
+   절제된 카드, 실제 hover/focus-visible 상태, prefers-reduced-motion 지원. */
+
+:root {
+  --font-display: "Noto Serif KR", serif;
+  --font-body: "Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif;
+
+  /* Light (기본) — 순백 대신 톤 다운된 종이색으로 전체 밝기를 낮춘다 */
+  --paper: #ece7dc;
+  --paper-card: #f8f5ee;
+  --paper-raised: #fffdf9;
+  --ink: #241f19;
+  --ink-muted: #6b6255;
+  --ink-soft: #948b7c;
+  --border: rgba(36, 31, 25, 0.14);
+
+  /* 서강대학교 공식 서브 컬러 PANTONE 704 C(C30 M100 Y100 K30 ≈ #9e2a2f) —
+     프로젝트에서 쓰는 모든 빨간색을 이 톤 하나로 통일한다. */
+  --accent: #9e2a2f;
+  --accent-dark: #7e2226;
+  --accent-ink: #fdfaf5;
+
+  --success: #2e7d32;
+  --success-bg: #e6f2e7;
+  --success-border: #b9d9bb;
+
+  --banner-wait-bg: #f5e2df;
+  --banner-wait-ink: #7a2f22;
+  --banner-wait-border: #e0bcb5;
+
+  --highlight-bg: #f2e6c9;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(36, 31, 25, 0.06);
+  --shadow-raised: 0 6px 18px rgba(36, 31, 25, 0.16);
+  --overlay-tint: rgba(0, 0, 0, 0.05);
+}
+
+/* Dark — 시스템 설정을 따르되, data-theme으로 수동 강제 가능 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1a1713;
+    --paper-card: #242019;
+    --paper-raised: #2b261e;
+    --ink: #ece6d9;
+    --ink-muted: #a89e8d;
+    --ink-soft: #7c7364;
+    --border: rgba(236, 230, 217, 0.14);
+
+    --accent: #9e2a2f;
+    --accent-dark: #7e2226;
+    --accent-ink: #fdfaf5;
+
+    --success: #6cbf72;
+    --success-bg: #1e2a1e;
+    --success-border: #3a4d3a;
+
+    --banner-wait-bg: #2e2019;
+    --banner-wait-ink: #e0a99a;
+    --banner-wait-border: #4a332a;
+
+    --highlight-bg: #3a331f;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-raised: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --overlay-tint: rgba(255, 255, 255, 0.06);
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #1a1713;
+  --paper-card: #242019;
+  --paper-raised: #2b261e;
+  --ink: #ece6d9;
+  --ink-muted: #a89e8d;
+  --ink-soft: #7c7364;
+  --border: rgba(236, 230, 217, 0.14);
+
+  --accent: #9e2a2f;
+  --accent-dark: #7e2226;
+  --accent-ink: #fdfaf5;
+
+  --success: #6cbf72;
+  --success-bg: #1e2a1e;
+  --success-border: #3a4d3a;
+
+  --banner-wait-bg: #2e2019;
+  --banner-wait-ink: #e0a99a;
+  --banner-wait-border: #4a332a;
+
+  --highlight-bg: #3a331f;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-raised: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --overlay-tint: rgba(255, 255, 255, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* 모드 선택 화면의 100vw 풀블리드 트릭이 수직 스크롤바 폭만큼 아주 살짝
+   넘칠 수 있어 안전장치로 가로 스크롤을 막아둔다. */
+html, body { height: 100%; overflow-x: clip; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  transition: background-color 0.2s var(--ease-out, ease-out), color 0.2s ease-out;
+  /* 게임 UI 전체에서 텍스트 커서/드래그 선택을 없앤다 — 연타 중에 텍스트가
+     파랗게 선택되면서 입력창처럼 보이는 게 원인이었다. 실제 입력 필드
+     (로그인 폼)만 아래에서 다시 켜준다. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Header — 좌: 브랜드, 우: 서비스명 + 다크모드 토글을 한 그룹으로 묶어서
+   flex space-between 두 축만 남긴다(예전엔 토글에 order를 줘서 3번째
+   축이 되어 대칭이 깨졌었다). */
+
+.site-header {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand, .brand-service {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-service { text-align: right; }
+
+.brand-kr, .service-kr { font-family: var(--font-display); font-weight: bold; font-size: 1.05rem; }
+.brand-en, .service-en { font-size: 0.68rem; opacity: 0.85; }
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid rgba(253, 250, 245, 0.4);
+  color: var(--accent-ink);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.theme-toggle:hover { background: rgba(253, 250, 245, 0.12); }
+
+.disclaimer {
+  background: var(--highlight-bg);
+  color: var(--ink-muted);
+  text-align: center;
+  font-size: 0.78rem;
+  margin: 0;
+  padding: 6px 10px;
+}
+
+#app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* 한 번에 하나의 .screen만 보이도록 강제.
+   화면 전용 규칙(예: 로그인)이 이 display 규칙보다 나중에 정의되면
+   .screen.active와 동일한 명시도(0,2,0)라서 소스 순서로 이겨버리고
+   해당 화면이 active가 아닐 때도 계속 보이는 버그가 생긴다.
+   그래서 화면별 배경/레이아웃은 항상 .screen.active 안에서만 건드린다. */
+.screen { display: none; }
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+}
+
+button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, transform 0.1s ease-out;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  background: var(--ink-soft);
+  color: var(--paper-card);
+  cursor: not-allowed;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+/* 마우스 :active뿐 아니라 키보드(Space/Enter) 트리거에도 눌리는 느낌을 준다.
+   JS가 트리거마다 클래스를 뗐다 붙여서 연타 중에도 매번 다시 재생된다. */
+@keyframes button-press {
+  0% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+
+button.pressed {
+  animation: button-press 0.12s ease-out;
+}
+
+.panel-card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+
+/* Login — 세 칸으로 명확히 나눈 레이아웃: 왼쪽은 원본 일러스트 전체 화면,
+   가운데는 로그인 카드(이미지/광고 어느 쪽에도 걸치지 않게 자기 칸을
+   따로 가짐), 오른쪽은 실제 배너 광고 크기(세로로 2~3개 스택되는 카드형
+   슬롯)로 예상되는 광고 자리. 이미지를 억지로 늘리거나 흐리게 만드는
+   대신, 각자 자기 칸 안에서 자연스럽게 보이게 한다.
+   이미지 파일은 sogang-course-registration-game/assets/login-bg.webp
+   (원본 1024x1024 정사각형, WebP q88 재압축 — 원본 PNG는 assets/에
+   백업으로 남겨두고 git에는 커밋하지 않는다).
+   .screen.active의 flex-direction:column을 이 화면에서만 row로
+   덮어쓴다 — display는 여기서도 절대 건드리지 않는다(다른 풀블리드
+   화면들과 같은 이유). */
+.screen.screen-login-hero {
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0;
+}
+
+.login-hero-image {
+  flex: 0 0 42%;
+  min-width: 0;
+  background-image: url("assets/login-bg.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+.login-hero-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 3vw;
+  background: var(--paper);
+}
+
+.screen-login-hero .login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 36px 32px;
+}
+
+.login-hero-ads {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  padding: 3vh 20px;
+  background: var(--paper-raised);
+  border-left: 1px solid var(--border);
+}
+
+.ads-column-title {
+  margin: 0 0 4px;
+  font-weight: bold;
+  color: var(--accent);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.ad-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 160px;
+  padding: 18px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  color: var(--ink);
+  text-align: center;
+  transition: box-shadow 0.15s ease-out;
+}
+
+.ad-banner:hover,
+.ad-banner:focus-visible {
+  box-shadow: var(--shadow-raised);
+}
+
+.ad-banner:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ad-banner-badge {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.7rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ad-banner-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.ad-banner-desc {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.ad-banner-contact {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .screen.screen-login-hero {
+    flex-direction: column;
+  }
+
+  .login-hero-image {
+    flex: 0 0 220px;
+  }
+
+  .login-hero-ads {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .ads-column-title {
+    display: none;
+  }
+
+  .ad-banner {
+    flex: 0 0 220px;
+    min-height: 150px;
+  }
+}
+
+.screen-login-hero .login-card h1 {
+  font-size: 1.7rem;
+  margin-bottom: 18px;
+}
+
+.login-card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 24px;
+  width: 100%;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.login-card h1 { font-size: 1.4rem; margin: 0 0 12px; }
+
+.lang-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.lang-tab {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.lang-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}
+
+#login-form { display: flex; flex-direction: column; gap: 10px; }
+
+#login-form input {
+  background: var(--paper-raised);
+  color: var(--ink);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+#login-form input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.login-hint { font-size: 0.72rem; color: var(--ink-soft); margin: -2px 0 4px; }
+
+#login-submit { width: 100%; padding: 12px; font-weight: bold; }
+
+.server-time { font-size: 0.75rem; color: var(--ink-soft); margin-top: 14px; }
+
+/* 공용 풀블리드 클래스 — #app의 max-width:480px 제한을 뚫고 실제 뷰포트
+   전체 폭을 차지해야 하는 화면(모드 선택, 결과 성적표)에 붙인다.
+   calc(-50vw + 50%) 트릭으로 #app의 가운데 정렬 자체를 상쇄한다.
+
+   .screen.active(2클래스, 명시도 0-2-0)가 width:100%를 선언하고 있어서
+   여기서 같은 명시도(0-1-0)로 width:100vw를 주면 소스 순서와 무관하게
+   .screen.active가 이긴다 — 그래서 100vw가 적용되지 않고 음수 마진만
+   걸려 화면이 한쪽으로 밀려난 것처럼 보였다. 셀렉터를 .screen.screen-full-bleed
+   로 올려 width만 명시도를 맞춘다(둘 다 0-2-0, 소스 순서상 이 규칙이 더
+   뒤에 있으므로 이긴다).
+
+   주의: 여기서 display를 다시 선언하면 절대 안 된다 — screen-full-bleed
+   클래스는 active 여부와 무관하게 항상 붙어있는 정적 클래스라서,
+   display:flex를 여기 넣는 순간 active가 아닐 때도 화면이 항상 보여버리는
+   버그가 난다(예전 .login-screen 버그와 동일 패턴). 보임/숨김은 오직
+   .screen{display:none} / .screen.active{display:flex}에만 맡긴다. */
+.screen.screen-full-bleed {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  margin-top: -24px;
+  margin-bottom: -48px;
+}
+
+/* Mode select — 박스 없이 화면 전체를 반으로 갈라 왼쪽 연타 / 오른쪽
+   반응속도를 큰 글씨로 보여준다. */
+
+.mode-select-title {
+  text-align: center;
+  padding: 24px 16px 12px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.mode-split {
+  display: flex;
+  flex: 1;
+  width: 100%;
+}
+
+/* 기본 상태는 밝게, 호버(또는 키보드 포커스) 시에만 rgba 검정 오버레이로
+   살짝 어둡게(Dim) — 그 영역 전체가 지금 활성화됐다는 걸 알려준다.
+   커서는 button 기본값이 이미 pointer라 별도 처리가 필요 없다. */
+.mode-half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 12px;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transition: box-shadow 0.15s ease-out;
+}
+
+.mode-half:first-child {
+  border-right: 1px solid var(--border);
+}
+
+/* background를 여기서 다시 선언하는 이유: 전역 button:hover:not(:disabled)
+   규칙(background: var(--accent-dark))이 명시도상 .mode-half의 기본
+   background 선언을 이겨버려서, 마우스를 올리면 카드 전체가 진한 마룬
+   단색으로 바뀌고 그 위 텍스트(--ink, 어두운 색)가 거의 안 보이는 문제가
+   있었다. 여기서 같은 명시도 급에 background를 다시 못박아 무채색 오버레이
+   효과만 남긴다. */
+.mode-half:hover:not(:disabled),
+.mode-half:focus-visible {
+  background: var(--paper-card);
+  box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.08);
+}
+
+.mode-half-label {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 10vw, 2.8rem);
+  font-weight: bold;
+  color: var(--accent);
+}
+
+.mode-half small {
+  font-weight: normal;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Standby — 뒤쪽 화면들(대기/저장)처럼 흰 배경 + 버건디 포인트의 "실제
+   시스템 페이지" 톤으로 맞춘다. 안내 정보는 화면 상단에 꽉 찬 헤더 바로
+   붙이고(screen-full-bleed로 진짜 뷰포트 끝까지), 버튼은 그 아래 남는
+   공간(standby-middle, flex:1)에서 혼자 가운데에 온다. 헤더 바 밑에
+   버건디 선을 둬서 안내 영역과 버튼 영역을 시각적으로 구분한다.
+   .screen.active의 justify-content:center를 flex-start로 덮어쓴다 —
+   display는 여기서도 절대 건드리지 않는다(다른 화면들과 같은 이유). */
+.screen.screen-standby {
+  justify-content: flex-start;
+  padding: 0;
+  text-align: center;
+}
+
+.standby-header {
+  width: 100%;
+  background: var(--paper-card);
+  border-bottom: 4px solid var(--accent);
+  padding: 28px 8vw 22px;
+}
+
+.standby-middle {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6vh 8vw;
+}
+
+.student-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  color: var(--ink-muted);
+  margin-bottom: 20px;
+}
+
+.standby-banner {
+  background: var(--banner-wait-bg);
+  color: var(--banner-wait-ink);
+  border: 1px solid var(--banner-wait-border);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+.standby-banner.standby-banner--open {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.standby-sub { font-size: 1rem; color: var(--ink-soft); margin: 14px 0 0; }
+
+#standby-countdown {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 4.5rem);
+  font-weight: bold;
+  color: var(--accent);
+  margin: 8px 0 0;
+}
+
+.enter-btn {
+  width: 100%;
+  max-width: 360px;
+  padding: 22px;
+  border-radius: var(--radius-pill);
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.enter-btn small {
+  display: block;
+  font-weight: normal;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.entry-hint {
+  min-height: 1.2em;
+  margin: 14px 0 0;
+  font-size: 1rem;
+  color: var(--accent-dark);
+  font-weight: bold;
+}
+
+/* 정각 전 클릭에 대한 "아직이에요!" 피드백 — 조용히 무시되는 것처럼
+   보이지 않도록 매번 눈에 띄게 깜빡인다. */
+@keyframes hint-flash {
+  0% { transform: scale(1); color: var(--accent); }
+  50% { transform: scale(1.08); color: var(--accent); }
+  100% { transform: scale(1); color: var(--accent-dark); }
+}
+
+.entry-hint.flash {
+  animation: hint-flash 0.35s ease-out;
+}
+
+/* Queue */
+
+.queue-card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--accent);
+  border-radius: 8px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.queue-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  margin: 0 auto 12px;
+}
+
+.queue-card-title {
+  font-family: var(--font-display);
+  color: var(--accent);
+  font-weight: bold;
+  margin: 0 0 12px;
+}
+
+.queue-label { margin: 0; color: var(--ink-muted); font-size: 0.9rem; }
+
+#queue-count {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: bold;
+  color: var(--accent-dark);
+  margin: 4px 0 16px;
+}
+
+.queue-note { font-size: 0.72rem; color: var(--ink-soft); line-height: 1.5; }
+
+/* Course list / save */
+
+.courselist-card { text-align: left; }
+
+.courselist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.pill-save, .pill-save-preview {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-pill);
+  padding: 6px 18px;
+  font-size: 0.85rem;
+}
+
+.pill-save-preview { opacity: 0.5; }
+
+.dummy-course-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.dummy-course-table th {
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.dummy-course-table td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.dummy-course-table .target-row td {
+  background: var(--highlight-bg);
+  font-weight: bold;
+}
+
+/* 대기 화면 버튼 바로 위 안내문 — "저장 속도도 점수에 반영된다"는 걸
+   놓치면 안 되는 규칙이라 무채색 대신 accent로 눈에 띄게 한다. */
+.save-hint {
+  max-width: 480px;
+  margin: 0 0 22px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--accent-dark);
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* Loading — 카드/보더 없이 화면 전체에 스피너 하나만. */
+
+.screen-loading-full { align-items: center; }
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border: 5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner-large {
+  width: 88px;
+  height: 88px;
+  border-width: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Toast */
+
+.toast-card {
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.toast-check {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--accent-ink);
+  font-size: 1.4rem;
+  line-height: 44px;
+  margin: 0 auto 12px;
+}
+
+.toast-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 1rem;
+}
+
+/* Result */
+
+.result-card {
+  background: var(--paper-card);
+  border-top: 4px solid var(--accent);
+}
+
+.result-newbest {
+  min-height: 1.4em;
+  margin: 0 0 4px;
+  font-weight: bold;
+  color: var(--accent);
+  animation: newbest-pulse 1s ease-in-out infinite;
+}
+
+@keyframes newbest-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* 링 테두리 + 그라데이션 구슬 느낌을 걷어내고, 웹에서 가장 흔한
+   배지 모양(윤곽선 없는 단색 필 배지)으로 바꿨다. */
+.result-badge {
+  --grade-color: var(--ink-soft);
+  display: inline-flex;
+  min-width: 84px;
+  padding: 10px 26px;
+  margin: 0 auto 10px;
+  border-radius: var(--radius-pill);
+  background: var(--grade-color);
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  animation: badge-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.result-rank {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: white;
+}
+
+.result-emoji { font-size: 1.5rem; line-height: 1.2; margin: 0 0 6px; }
+
+.result-card h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 4px; }
+.result-card > p#result-desc { color: var(--ink-muted); line-height: 1.4; margin: 0 0 14px; font-size: 0.9rem; }
+
+.result-student-info {
+  display: inline-block;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 14px;
+  margin: 0 0 16px;
+}
+
+/* 등급표 — 사용자가 보내준 서강대 실제 성적조회표 캡처를 참고: 과목번호/
+   교과목/학점 칼럼 + 초록 체크뱃지 + 학기 구분용 회색 배경 밴드. 박스/칩이
+   아니라 진짜 표, 가장자리까지 꽉 차게(패널의 24px 패딩을 상쇄) 펼치고
+   글씨를 크게. */
+.grade-table {
+  width: calc(100% + 48px);
+  margin: 0 -24px 14px;
+  border-collapse: collapse;
+}
+
+.grade-table th, .grade-table td {
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.grade-table th:first-child, .grade-table td:first-child {
+  text-align: left;
+  padding-left: 24px;
+}
+
+.grade-table th:last-child, .grade-table td:last-child {
+  text-align: right;
+  padding-right: 24px;
+}
+
+.grade-table th {
+  font-size: 0.75rem;
+  font-weight: normal;
+  color: var(--ink-muted);
+  border-bottom: 2px solid var(--border);
+}
+
+.grade-table td {
+  border-bottom: 1px solid var(--border);
+  font-size: 1rem;
+}
+
+.grade-table tr:last-child td { border-bottom: none; }
+
+/* 학기 구분 밴드 — 실제 성적표의 "2026-1" 회색 행을 오마주 */
+.grade-table-group td {
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: bold;
+  text-align: left;
+  padding: 6px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.grade-table-eval {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.grade-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.grade-table-rank {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.7rem;
+  color: var(--chip-color, var(--ink));
+}
+
+.grade-table-value {
+  font-weight: bold;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* 등급에 따라 갈리는 실제 과목 신청 결과 — 실패 행은 취소선으로 눈에
+   띄게 표시한다(eval 셀 자체는 이미 ✗/마감으로 뜻이 분명하니 제외). */
+.course-row.fail td:not(.grade-table-eval) {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.grade-check.fail {
+  background: var(--accent-dark);
+}
+
+.course-result-status {
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+
+.course-result-status.pass { color: var(--success); }
+.course-result-status.fail { color: var(--accent-dark); }
+
+#result-best { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 10px; }
+
+/* 캔버스(공유용 이미지)는 기본 접힘 — 결과 화면이 스크롤 없이 한 화면에
+   들어오도록, 필요할 때만 펼쳐서 미리보기한다. */
+.result-preview { margin: 0 0 12px; }
+
+.result-preview summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  padding: 4px 0;
+}
+
+.result-preview[open] summary { margin-bottom: 8px; }
+
+.result-card canvas {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-raised);
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+#result-replay { background: var(--success); }
+#result-replay:hover:not(:disabled) { filter: brightness(0.9); }
+
+.share-hint {
+  min-height: 1.2em;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--accent-dark);
+}
+
+.share-hint.flash {
+  animation: hint-flash 0.35s ease-out;
+}

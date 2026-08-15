@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>서강대 수강신청 클릭 연습</title>
+  <meta name="color-scheme" content="light dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // FOUC 방지: 저장된 테마 선택을 CSS/JS가 로드되기 전에 즉시 적용한다.
+    (function () {
+      var saved = localStorage.getItem("sogang-course-registration-game:theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-kr">서강대학교</span>
+      <span class="brand-en">SOGANG UNIVERSITY</span>
+    </div>
+    <div class="header-right">
+      <div class="brand-service">
+        <span class="service-kr">수강신청</span>
+        <span class="service-en">Course Registration</span>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="다크모드 전환">🌙</button>
+    </div>
+  </header>
+  <p class="disclaimer">⚠️ 비공식 연습용 게임 · 서강대학교 종합정보시스템과 무관</p>
+
+  <main id="app">
+    <section id="screen-login" class="screen active screen-full-bleed screen-login-hero">
+      <div class="login-hero-image"></div>
+
+      <div class="login-hero-card">
+        <div class="login-card">
+          <h1>수강신청 로그인</h1>
+          <div class="lang-tabs">
+            <span class="lang-tab active">KOREAN</span>
+            <span class="lang-tab">ENGLISH</span>
+          </div>
+          <form id="login-form">
+            <input type="text" id="login-nickname" placeholder="닉네임" maxlength="12" required />
+            <input type="text" id="login-student-id" placeholder="학번 (예: 20250000)" inputmode="numeric" maxlength="12" required />
+            <p class="login-hint">입력한 닉네임·학번은 결과 성적표에 표시됩니다.</p>
+            <button type="submit" id="login-submit">LOGIN</button>
+          </form>
+          <p class="server-time">현재 서버 시간 | <span id="server-clock">10:29:50</span></p>
+        </div>
+      </div>
+
+      <div class="login-hero-ads">
+        <p class="ads-column-title">🎉 지금은 광고 자리 전부 무료!</p>
+        <a class="ad-banner" href="mailto:jiub91095@gmail.com">
+          <span class="ad-banner-badge">100% 무료</span>
+          <span class="ad-banner-title">🎪 동아리 무료 홍보</span>
+          <span class="ad-banner-desc">우리 동아리 배너, 여기에 무료로 실어드려요</span>
+          <span class="ad-banner-contact">jiub91095@gmail.com</span>
+        </a>
+        <a class="ad-banner" href="mailto:jiub91095@gmail.com">
+          <span class="ad-banner-badge">100% 무료</span>
+          <span class="ad-banner-title">📢 여기에 배너 광고</span>
+          <span class="ad-banner-desc">수강신청 시즌 트래픽, 무료로 노출해보세요</span>
+          <span class="ad-banner-contact">jiub91095@gmail.com</span>
+        </a>
+        <a class="ad-banner" href="mailto:jiub91095@gmail.com">
+          <span class="ad-banner-badge">100% 무료</span>
+          <span class="ad-banner-title">📢 여기에 배너 광고</span>
+          <span class="ad-banner-desc">행사·모집 공고도 무료로 홍보해드려요</span>
+          <span class="ad-banner-contact">jiub91095@gmail.com</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="screen-mode" class="screen screen-mode-select screen-full-bleed">
+      <p class="mode-select-title">연습 모드를 선택하세요</p>
+      <div class="mode-split">
+        <button id="mode-mash" class="mode-half">
+          <span class="mode-half-label">연타 모드</span>
+          <small>클릭 또는 Space / Enter 연타</small>
+        </button>
+        <button id="mode-reaction" class="mode-half">
+          <span class="mode-half-label">반응속도 모드</span>
+          <small>신호가 뜨면 한 번만 클릭</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-standby" class="screen screen-standby screen-full-bleed">
+      <div class="standby-header">
+        <div class="student-info">
+          <span>학번: 20250000</span>
+          <span>학년: 4</span>
+        </div>
+        <p id="standby-message" class="standby-banner">
+          지금은 수강신청 시간이 아닙니다. 시작시간을 확인하세요.
+        </p>
+        <p class="standby-sub">현재 서버 시간: <span id="standby-clock">10:29:50</span></p>
+        <p id="standby-countdown">10</p>
+      </div>
+
+      <div class="standby-middle">
+        <p class="save-hint">
+          ⚡ 입장 버튼을 누르는 반응속도뿐 아니라,<br />
+          그 다음 화면에서 '저장' 버튼을 누르는 반응속도까지<br />
+          두 클릭 모두 최종 등급에 함께 반영됩니다.
+        </p>
+        <button id="enter-btn" class="enter-btn">
+          수강신청 들어가기
+          <small>Enter Course Registration</small>
+        </button>
+        <p id="entry-hint" class="entry-hint"></p>
+      </div>
+    </section>
+
+    <section id="screen-queue" class="screen">
+      <div class="queue-card">
+        <div class="queue-logo">서강</div>
+        <p class="queue-card-title">수강신청 접속 대기 안내</p>
+        <p class="queue-label">내 앞의 대기자 수:</p>
+        <p id="queue-count">0</p>
+        <p class="queue-note">
+          사용자가 많은 경우 접속이 원활하지 않을 수 있습니다.<br />
+          잠시만 기다려주세요.
+        </p>
+      </div>
+    </section>
+
+    <section id="screen-save" class="screen">
+      <div class="panel-card courselist-card">
+        <div class="courselist-header">
+          <span>수강신청 - 2026학년도 1학기</span>
+          <button id="save-btn" class="pill-save" style="visibility: hidden;">저장</button>
+        </div>
+        <table class="dummy-course-table">
+          <thead>
+            <tr><th>과목번호</th><th>교과목명</th><th>학점</th></tr>
+          </thead>
+          <tbody>
+            <tr class="target-row"><td>LCU4030-01</td><td>초급스페인어</td><td>3.00</td></tr>
+            <tr><td>LCU4035-01</td><td>초급러시아어</td><td>3.00</td></tr>
+            <tr><td>COR1007-01</td><td>성찰과성장</td><td>1.00</td></tr>
+            <tr><td>MGI2392</td><td>재무관리</td><td>3.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="screen-loading" class="screen screen-loading-full">
+      <div class="spinner spinner-large"></div>
+    </section>
+
+    <section id="screen-toast" class="screen">
+      <div class="toast-card">
+        <div class="toast-check">✓</div>
+        <p id="toast-message">수강신청 되었습니다.</p>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen screen-full-bleed">
+      <div class="panel-card result-card">
+        <p id="result-newbest" class="result-newbest"></p>
+
+        <div id="result-badge" class="result-badge">
+          <span id="result-rank" class="result-rank"></span>
+        </div>
+        <p id="result-emoji" class="result-emoji"></p>
+
+        <h2 id="result-grade"></h2>
+        <p id="result-desc"></p>
+        <p id="result-student-info" class="result-student-info"></p>
+
+        <table class="grade-table">
+          <thead>
+            <tr><th>과목번호</th><th>교과목</th><th>학점</th><th>평가</th></tr>
+          </thead>
+          <tbody>
+            <tr class="grade-table-group"><td colspan="4">2026-1 실전 기록</td></tr>
+            <tr>
+              <td>ENT-01</td>
+              <td>입장 속도</td>
+              <td id="stat-entry" class="grade-table-value"></td>
+              <td class="grade-table-eval">
+                <span class="grade-check">✓</span>
+                <span id="chip-entry" class="grade-table-rank"></span>
+              </td>
+            </tr>
+            <tr>
+              <td>SAV-01</td>
+              <td>저장 반응</td>
+              <td id="stat-save" class="grade-table-value"></td>
+              <td class="grade-table-eval">
+                <span class="grade-check">✓</span>
+                <span id="chip-save" class="grade-table-rank"></span>
+              </td>
+            </tr>
+          </tbody>
+          <tbody id="course-result-rows"></tbody>
+        </table>
+
+        <p id="result-best"></p>
+
+        <details class="result-preview">
+          <summary>결과 카드 이미지 미리보기</summary>
+          <canvas id="result-canvas" width="600" height="800"></canvas>
+        </details>
+
+        <div class="result-actions">
+          <button id="result-download">이미지 저장</button>
+          <button id="result-share">공유하기</button>
+          <button id="result-replay">다시 하기</button>
+        </div>
+        <p id="share-hint" class="share-hint"></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
